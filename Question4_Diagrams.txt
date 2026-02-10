@@ -1,0 +1,290 @@
+# Question 4: Embedded System Diagrams
+
+## System Block Diagram
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                    SMART TEMPERATURE CONTROL SYSTEM              │
+└─────────────────────────────────────────────────────────────────┘
+
+┌──────────────┐         ┌──────────────────┐         ┌──────────┐
+│              │         │                  │         │          │
+│   SENSOR     │────────▶│   CONTROLLER     │────────▶│ ACTUATOR │
+│              │         │                  │         │          │
+└──────────────┘         └──────────────────┘         └──────────┘
+   Temperature              Arduino MCU                 DC Fan
+    Sensor                                              Motor
+   (DHT11)                                            
+                                                    
+Input:                   Processing:                Output:
+- Ambient temp           - Read ADC                 - Cooling air
+- Range: 0-50°C          - Convert to °C            - Variable speed
+- Analog output          - Compare threshold        - 0-100% duty
+  0-5V                   - Calculate speed          
+                         - Generate PWM             
+                         - Control logic            
+
+                         ┌──────────────────┐
+                         │   FEEDBACK       │
+                         │                  │
+                         │  System monitors │
+                         │  temp change and │
+                         │  adjusts speed   │
+                         └──────────────────┘
+```
+
+## Detailed Circuit Diagram
+
+```
+                          +5V
+                           │
+                           │
+        ┌──────────────────┴─────────────────────┐
+        │                                         │
+    ┌───┴───┐                                ┌────┴────┐
+    │ DHT11 │                                │  Fan    │
+    │Sensor │                                │ Motor   │
+    └───┬───┘                                └────┬────┘
+        │                                         │
+        │ Analog Signal                      ┌────┴────┐
+        │ (0-5V)                             │ Diode   │
+        │                                    │ 1N4007  │
+        │                                    └────┬────┘
+        │                                         │
+        └────────────┐                       ┌────┴────┐
+                     │                       │  NPN    │
+              ┌──────▼─────────┐            │Transistor
+              │                │            │ 2N2222  │
+              │   ARDUINO      │            └────┬────┘
+              │   MEGA/UNO     │                 │
+              │                │    1kΩ          │
+              │  A0 ◄──────────┼────────────────┐│
+              │                │                ││
+              │  Pin 9 ────────┼────────────────┘│
+              │                │                 │
+              │  Pin 13 ───────┼────┐            │
+              │                │    │            │
+              │  5V  ──────────┼────┼────────────┤
+              │                │    │            │
+              │  GND ──────────┼────┼────────────┴────┐
+              │                │    │                 │
+              └────────────────┘    │                 │
+                                   │ 220Ω             │
+                                   │                  │
+                                ┌──┴──┐               │
+                                │ LED │               │
+                                └──┬──┘               │
+                                   │                  │
+                                   └──────────────────┘
+                                         GND
+
+Component List:
+───────────────────────────────────────────────────────
+1. Arduino Uno/Mega (Microcontroller)
+2. DHT11 Temperature Sensor
+3. DC Motor Fan (5-12V)
+4. NPN Transistor (2N2222 or equivalent)
+5. Diode 1N4007 (Flyback protection)
+6. LED (Indicator)
+7. Resistor 1kΩ (Base resistor for transistor)
+8. Resistor 220Ω (LED current limiting)
+9. Power supply 5V
+```
+
+## Data Flow Diagram
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│  STEP 1: SENSING                                             │
+└─────────────────────────────────────────────────────────────┘
+
+Temperature ──▶ Heat to Voltage ──▶ Analog Signal ──▶ ADC
+  (°C)           Conversion          (0-5V)           (0-1023)
+                 in Sensor                            in Arduino
+
+
+┌─────────────────────────────────────────────────────────────┐
+│  STEP 2: PROCESSING                                          │
+└─────────────────────────────────────────────────────────────┘
+
+ADC Value ──▶ Scaling ──▶ Temperature ──▶ Comparison ──▶ Decision
+(0-1023)      Formula     (0-50°C)        with 28°C      (ON/OFF)
+                                              │
+                                              ▼
+                                        ┌──────────┐
+                                        │ Control  │
+                                        │Algorithm │
+                                        └────┬─────┘
+                                             │
+                                             ▼
+                                    PWM Calculation
+                                    (0-255 value)
+
+
+┌─────────────────────────────────────────────────────────────┐
+│  STEP 3: ACTUATION                                           │
+└─────────────────────────────────────────────────────────────┘
+
+PWM Signal ──▶ Transistor ──▶ Motor Driver ──▶ Fan Speed
+(Pin 9)        Switching     Current Flow     (RPM varies)
+                                   │
+                                   ▼
+                              Cooling Effect
+                                   │
+                                   ▼
+                           Temperature Drops
+                                   │
+                                   └──────────┐
+                                              │
+┌─────────────────────────────────────────────▼───────────────┐
+│  FEEDBACK LOOP: Process repeats every 2 seconds             │
+└─────────────────────────────────────────────────────────────┘
+```
+
+## State Diagram
+
+```
+                    ┌─────────────┐
+                    │   SYSTEM    │
+                    │    START    │
+                    └──────┬──────┘
+                           │
+                           ▼
+                    ┌─────────────┐
+                    │ INITIALIZE  │
+                    │   Pins &    │
+                    │   Serial    │
+                    └──────┬──────┘
+                           │
+                           ▼
+                    ┌─────────────┐
+            ┌───────│   MONITOR   │◄──────┐
+            │       │ Temperature │       │
+            │       └──────┬──────┘       │
+            │              │              │
+            │              ▼              │
+            │       ┌─────────────┐       │
+            │       │  Check Temp │       │
+            │       │  vs Thresh. │       │
+            │       └──────┬──────┘       │
+            │              │              │
+            │         ┌────┴────┐         │
+            │         │         │         │
+            │    Temp ≥ 28°C  Temp < 26°C │
+            │         │         │         │
+            │         ▼         ▼         │
+            │  ┌──────────┐ ┌─────────┐  │
+            │  │   FAN    │ │   FAN   │  │
+            │  │   ON     │ │   OFF   │  │
+            │  │          │ │         │  │
+            │  │Calculate │ │ Speed=0 │  │
+            │  │  Speed   │ │         │  │
+            │  └────┬─────┘ └────┬────┘  │
+            │       │            │       │
+            │       └────────┬───┘       │
+            │                │           │
+            │                ▼           │
+            │         ┌─────────────┐    │
+            │         │   UPDATE    │    │
+            │         │  LED & PWM  │    │
+            │         └──────┬──────┘    │
+            │                │           │
+            │                ▼           │
+            │         ┌─────────────┐    │
+            │         │   DISPLAY   │    │
+            │         │   STATUS    │    │
+            │         └──────┬──────┘    │
+            │                │           │
+            │                ▼           │
+            │         ┌─────────────┐    │
+            │         │ DELAY 2sec  │    │
+            │         └──────┬──────┘    │
+            │                │           │
+            └────────────────┴───────────┘
+
+
+Temperature Ranges:
+─────────────────────────────────────
+< 26°C     : Fan OFF (with hysteresis)
+26°C-28°C  : Maintain current state
+≥ 28°C     : Fan ON, speed varies
+> 40°C     : Fan at maximum speed
+```
+
+## Timing Diagram
+
+```
+Time (seconds): 0    2    4    6    8    10   12   14   16   18   20
+
+Temperature:    ──25°C──28°C──30°C──32°C──29°C──27°C──25°C──24°C──
+                   │    │    │    │    │    │    │    │
+Fan State:      OFF└────ON───ON───ON───ON───ON───ON──└────OFF────
+                        │    │    │    │    │    │
+Fan Speed:      0%      50%  70%  90%  60%  40%  30%      0%
+                        │    │    │    │    │    │
+PWM Duty:       0       128  179  230  153  102  77       0
+                        │    │    │    │    │    │
+LED State:      OFF└────ON───ON───ON───ON───ON───ON──└────OFF────
+
+Sensor Reads:   ↓    ↓    ↓    ↓    ↓    ↓    ↓    ↓    ↓    ↓
+                Every 2 seconds
+
+Serial Output:  Status printed at each sensor read interval
+```
+
+## Pseudocode Flow
+
+```
+BEGIN PROGRAM
+
+    INITIALIZE:
+        SET pin modes (Input for sensor, Output for fan and LED)
+        SET threshold temperature = 28°C
+        SET hysteresis = 2°C
+        INITIALIZE serial communication
+        PRINT "System Initialized"
+
+    LOOP FOREVER:
+        
+        // SENSING PHASE
+        READ analog value from temperature sensor pin A0
+        CONVERT analog value to temperature in Celsius
+        
+        // DECISION PHASE
+        IF temperature >= threshold AND fan is OFF THEN
+            SET fan state to ON
+            TURN LED on
+            CALCULATE fan speed based on temperature
+            fan_speed = MAP(temperature, 28, 50, 128, 255)
+            CONSTRAIN fan_speed between 128 and 255
+            WRITE PWM signal to fan pin
+            
+        ELSE IF temperature < (threshold - hysteresis) AND fan is ON THEN
+            SET fan state to OFF
+            TURN LED off
+            SET fan speed to 0
+            WRITE 0 to fan pin
+            
+        ELSE IF fan is ON THEN
+            // Fan is on, adjust speed proportionally
+            CALCULATE fan speed based on current temperature
+            fan_speed = MAP(temperature, 28, 50, 128, 255)
+            CONSTRAIN fan_speed between 128 and 255
+            WRITE PWM signal to fan pin
+        
+        END IF
+        
+        // OUTPUT PHASE
+        PRINT temperature value to serial monitor
+        PRINT fan state (ON/OFF) to serial monitor
+        IF fan is ON THEN
+            PRINT fan speed percentage to serial monitor
+        END IF
+        
+        // TIMING
+        WAIT 2 seconds
+        
+    END LOOP
+
+END PROGRAM
+```

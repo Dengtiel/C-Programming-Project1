@@ -1,0 +1,171 @@
+# Question 2: Sample Input/Output
+
+## Test Run 1: Complete Banking Session
+
+```
+=== Simple Banking System ===
+
+--- Main Menu ---
+1. Check Balance
+2. Deposit Money
+3. Withdraw Money
+4. View Transaction Count
+5. Exit
+Enter your choice (1-5): 1
+
+Your current balance: $1000.00
+
+--- Main Menu ---
+1. Check Balance
+2. Deposit Money
+3. Withdraw Money
+4. View Transaction Count
+5. Exit
+Enter your choice (1-5): 2
+
+Enter amount to deposit: $500.50
+
+Deposit successful! New balance: $1500.50
+
+--- Main Menu ---
+1. Check Balance
+2. Deposit Money
+3. Withdraw Money
+4. View Transaction Count
+5. Exit
+Enter your choice (1-5): 3
+
+Enter amount to withdraw: $200.25
+
+Withdrawal successful! New balance: $1300.25
+
+--- Main Menu ---
+1. Check Balance
+2. Deposit Money
+3. Withdraw Money
+4. View Transaction Count
+5. Exit
+Enter your choice (1-5): 2
+
+Enter amount to deposit: $1000
+
+Deposit successful! New balance: $2300.25
+
+--- Main Menu ---
+1. Check Balance
+2. Deposit Money
+3. Withdraw Money
+4. View Transaction Count
+5. Exit
+Enter your choice (1-5): 4
+
+Total transactions performed: 3
+Transaction history markers: * * * 
+
+--- Main Menu ---
+1. Check Balance
+2. Deposit Money
+3. Withdraw Money
+4. View Transaction Count
+5. Exit
+Enter your choice (1-5): 5
+
+Thank you for using our banking system!
+Final balance: $2300.25
+```
+
+## Test Run 2: Error Handling Demonstration
+
+```
+=== Simple Banking System ===
+
+--- Main Menu ---
+1. Check Balance
+2. Deposit Money
+3. Withdraw Money
+4. View Transaction Count
+5. Exit
+Enter your choice (1-5): 2
+
+Enter amount to deposit: $-100
+
+Invalid amount! Deposit must be positive.
+
+--- Main Menu ---
+1. Check Balance
+2. Deposit Money
+3. Withdraw Money
+4. View Transaction Count
+5. Exit
+Enter your choice (1-5): 3
+
+Enter amount to withdraw: $5000
+
+Insufficient funds! Your balance: $1000.00
+
+--- Main Menu ---
+1. Check Balance
+2. Deposit Money
+3. Withdraw Money
+4. View Transaction Count
+5. Exit
+Enter your choice (1-5): 9
+
+Invalid choice! Please enter a number between 1 and 5.
+
+--- Main Menu ---
+1. Check Balance
+2. Deposit Money
+3. Withdraw Money
+4. View Transaction Count
+5. Exit
+Enter your choice (1-5): 5
+
+Thank you for using our banking system!
+Final balance: $1000.00
+```
+
+## Test Run 3: Multiple Transactions
+
+```
+=== Simple Banking System ===
+
+--- Main Menu ---
+1. Check Balance
+2. Deposit Money
+3. Withdraw Money
+4. View Transaction Count
+5. Exit
+Enter your choice (1-5): 2
+
+Enter amount to deposit: $100
+
+Deposit successful! New balance: $1100.00
+
+--- Main Menu ---
+Enter your choice (1-5): 2
+Enter amount to deposit: $100
+Deposit successful! New balance: $1200.00
+
+--- Main Menu ---
+Enter your choice (1-5): 2
+Enter amount to deposit: $100
+Deposit successful! New balance: $1300.00
+
+--- Main Menu ---
+Enter your choice (1-5): 3
+Enter amount to withdraw: $50
+Withdrawal successful! New balance: $1250.00
+
+--- Main Menu ---
+Enter your choice (1-5): 4
+
+Total transactions performed: 4
+Transaction history markers: * * * * 
+
+--- Main Menu ---
+Enter your choice (1-5): 5
+
+Thank you for using our banking system!
+Final balance: $1250.00
+```
